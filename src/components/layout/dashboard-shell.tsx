@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   BarChart3,
   Boxes,
@@ -63,7 +64,7 @@ export function DashboardShell({ storeContext, children }: DashboardShellProps) 
             href={item.href}
             onClick={onNavigate}
             className={cn(
-              "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all",
+              "flex min-h-[44px] items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all active:scale-[0.98]",
               active
                 ? "bg-gradient-to-r from-indigo-500/25 to-cyan-500/15 text-white ring-1 ring-inset ring-indigo-400/35"
                 : item.highlight
@@ -131,50 +132,62 @@ export function DashboardShell({ storeContext, children }: DashboardShellProps) 
         </div>
       </aside>
 
-      {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="no-print fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm"
-            onClick={() => setMobileOpen(false)}
-          />
-          <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col border-r border-slate-800 bg-[#080c18]">
-            <div className="flex h-16 items-center justify-between border-b border-slate-800 px-4">
-              <LuminoLogo />
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setMobileOpen(false)}
-                aria-label="Close navigation"
-              >
-                <X className="h-5 w-5" />
-              </Button>
-            </div>
-            {renderNavLinks(() => setMobileOpen(false))}
-            <div className="border-t border-slate-800 p-3">
-              <form action={logoutAction}>
+      {/* Smooth Animated Mobile Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <div className="no-print fixed inset-0 z-50 flex lg:hidden">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm"
+              onClick={() => setMobileOpen(false)}
+            />
+            <motion.aside
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", stiffness: 360, damping: 34 }}
+              className="relative z-10 flex w-72 max-w-[85vw] flex-col border-r border-slate-800 bg-[#080c18]"
+            >
+              <div className="flex h-16 items-center justify-between border-b border-slate-800 px-4">
+                <LuminoLogo />
                 <Button
-                  type="submit"
                   variant="ghost"
-                  className="w-full justify-start text-slate-400 hover:text-rose-300"
+                  size="icon"
+                  onClick={() => setMobileOpen(false)}
+                  aria-label="Close navigation"
                 >
-                  <LogOut className="h-4 w-4" />
-                  {t("logout")}
+                  <X className="h-5 w-5" />
                 </Button>
-              </form>
-            </div>
-          </aside>
-        </div>
-      )}
+              </div>
+              {renderNavLinks(() => setMobileOpen(false))}
+              <div className="border-t border-slate-800 p-3">
+                <form action={logoutAction}>
+                  <Button
+                    type="submit"
+                    variant="ghost"
+                    className="min-h-[44px] w-full justify-start text-slate-400 hover:text-rose-300"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    {t("logout")}
+                  </Button>
+                </form>
+              </div>
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-800/80 bg-[#070913]/80 px-4 backdrop-blur-xl sm:px-6">
+        <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-800/80 bg-[#070913]/85 px-4 backdrop-blur-xl sm:px-6">
           <div className="flex items-center gap-3">
             <Button
               variant="ghost"
               size="icon"
-              className="lg:hidden"
+              className="h-10 w-10 rounded-full lg:hidden"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation"
             >
@@ -195,7 +208,7 @@ export function DashboardShell({ storeContext, children }: DashboardShellProps) 
 
           <div className="flex items-center gap-2 sm:gap-3">
             <LanguageSwitcher compact />
-            <Button size="sm" asChild className="hidden sm:inline-flex">
+            <Button size="sm" asChild className="hidden rounded-full sm:inline-flex">
               <Link href="/pos">
                 <ScanBarcode className="h-4 w-4" />
                 {t("pos")}
@@ -206,8 +219,8 @@ export function DashboardShell({ storeContext, children }: DashboardShellProps) 
 
         <main className="flex-1 p-4 pb-24 sm:p-6 lg:p-8 lg:pb-8">{children}</main>
 
-        {/* Mobile Bottom Quick Bar */}
-        <nav className="no-print fixed bottom-0 left-0 right-0 z-30 grid grid-cols-5 border-t border-slate-800 bg-[#080c18]/95 px-1 py-1.5 backdrop-blur-xl lg:hidden">
+        {/* Interactive Mobile Bottom Tab Bar */}
+        <nav className="no-print fixed bottom-0 left-0 right-0 z-30 grid grid-cols-5 border-t border-white/[0.08] bg-[#080c18]/95 px-1.5 py-1.5 backdrop-blur-2xl lg:hidden">
           {[
             { href: "/dashboard", icon: LayoutDashboard, label: t("dashboard") },
             { href: "/pos", icon: ScanBarcode, label: "POS" },
@@ -222,12 +235,14 @@ export function DashboardShell({ storeContext, children }: DashboardShellProps) 
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-1 rounded-lg py-1 text-[10px] font-medium",
-                  active ? "text-cyan-400" : "text-slate-400"
+                  "flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl py-1 text-[10px] font-medium transition-all active:scale-95",
+                  active
+                    ? "bg-indigo-500/15 text-cyan-300"
+                    : "text-slate-400 hover:text-slate-200"
                 )}
               >
                 <Icon className="h-4 w-4" />
-                <span className="truncate max-w-[60px]">{item.label}</span>
+                <span className="max-w-[62px] truncate">{item.label}</span>
               </Link>
             );
           })}
