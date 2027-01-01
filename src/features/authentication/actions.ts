@@ -154,6 +154,13 @@ export async function registerStoreAction(formData: {
 
   if (signUpError || !signUpData.user) {
     const msg = signUpError?.message ?? "Failed to create account";
+    if (msg.toLowerCase().includes("rate limit")) {
+      return {
+        success: false,
+        error:
+          "Supabase email rate limit reached (free tier allows ~2–3 emails/hour). Turn OFF 'Confirm email' in Supabase Dashboard → Authentication → Sign In / Providers → Email to allow unlimited instant signups.",
+      };
+    }
     if (msg.toLowerCase().includes("invalid") && msg.toLowerCase().includes("email")) {
       return {
         success: false,
