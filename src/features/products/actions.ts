@@ -2,24 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { getStoreContext } from "@/features/authentication/queries";
 import { categorySchema, productSchema } from "@/lib/validations/schemas";
 import type { ActionResult } from "@/features/authentication/actions";
 import type { Category, Product } from "@/types/database";
 
 async function getAuthStore() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { supabase, user: null, storeId: null };
-
-  const { data: profile } = await supabase
-    .from("user_profiles")
-    .select("store_id")
-    .eq("id", user.id)
-    .single();
-
-  return { supabase, user, storeId: profile?.store_id ?? null };
+  const ctx = await getStoreContext();
+  if (!ctx) return { supabase, user: null, storeId: null };
+  return { supabase, user: ctx.user, storeId: ctx.store.id };
 }
 
 export async function createCategoryAction(

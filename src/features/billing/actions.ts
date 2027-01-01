@@ -18,10 +18,6 @@ export async function completeSaleAction(
   }
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { success: false, error: "Unauthorized" };
 
   // Server-side atomic checkout via PostgreSQL RPC
   const { data: rpcResult, error: rpcError } = await supabase.rpc("complete_sale", {

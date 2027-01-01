@@ -160,11 +160,11 @@ export function LandingView() {
           <div className="hidden items-center gap-2.5 md:flex">
             <LanguageSwitcher compact />
             <Button variant="ghost" size="sm" className="rounded-full" asChild>
-              <Link href="/login">{t("login")}</Link>
+              <Link href="/pos">POS Terminal</Link>
             </Button>
             <Button size="sm" className="rounded-full px-4" asChild>
-              <Link href="/register">
-                {t("getStarted")}
+              <Link href="/dashboard">
+                Open Dashboard
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </Button>
@@ -173,7 +173,7 @@ export function LandingView() {
           {/* Mobile Interactive Menu Toggle */}
           <div className="flex items-center gap-2 md:hidden">
             <Button size="sm" className="h-9 rounded-full px-3.5 text-xs" asChild>
-              <Link href="/register">Start</Link>
+              <Link href="/dashboard">Open POS</Link>
             </Button>
             <button
               type="button"
@@ -228,13 +228,13 @@ export function LandingView() {
                     className="h-11 rounded-full border-white/15"
                     asChild
                   >
-                    <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
-                      {t("login")}
+                    <Link href="/pos" onClick={() => setMobileMenuOpen(false)}>
+                      POS Terminal
                     </Link>
                   </Button>
                   <Button className="h-11 rounded-full" asChild>
-                    <Link href="/register" onClick={() => setMobileMenuOpen(false)}>
-                      {t("getStarted")}
+                    <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)}>
+                      Dashboard
                     </Link>
                   </Button>
                 </div>
@@ -279,8 +279,8 @@ export function LandingView() {
                   className="h-12 w-full rounded-full px-8 text-sm font-semibold sm:w-auto"
                   asChild
                 >
-                  <Link href="/register">
-                    {t("getStarted")}
+                  <Link href="/dashboard">
+                    Open Dashboard
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </Button>
@@ -290,7 +290,7 @@ export function LandingView() {
                   className="h-12 w-full rounded-full border-white/15 bg-white/[0.04] px-8 text-sm hover:bg-white/[0.09] sm:w-auto"
                   asChild
                 >
-                  <Link href="/login">{t("login")}</Link>
+                  <Link href="/pos">Open POS Terminal</Link>
                 </Button>
               </div>
 
@@ -535,7 +535,7 @@ export function LandingView() {
                     </div>
 
                     <Button className="mt-6 h-11 w-full rounded-full" asChild>
-                      <Link href="/register">
+                      <Link href="/pos">
                         Launch Real POS Terminal
                         <ArrowRight className="h-4 w-4" />
                       </Link>

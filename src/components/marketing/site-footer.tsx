@@ -33,8 +33,8 @@ export function SiteFooter() {
               className="w-full rounded-full px-7 sm:w-auto"
               asChild
             >
-              <Link href="/register">
-                {t("getStarted")}
+              <Link href="/dashboard">
+                Open Dashboard
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
@@ -44,7 +44,7 @@ export function SiteFooter() {
               className="w-full rounded-full border-white/15 bg-white/[0.04] px-7 hover:bg-white/[0.09] sm:w-auto"
               asChild
             >
-              <Link href="/login">{t("login")}</Link>
+              <Link href="/pos">Open POS Terminal</Link>
             </Button>
           </div>
         </div>

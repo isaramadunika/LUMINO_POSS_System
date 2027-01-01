@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { getStoreContext } from "@/features/authentication/queries";
 import { utilityPaymentSchema } from "@/lib/validations/schemas";
 import type { ActionResult } from "@/features/authentication/actions";
 import type { UtilityPayment, UtilityPaymentStatus } from "@/types/database";
@@ -18,17 +19,10 @@ export async function createUtilityPaymentAction(
   }
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { success: false, error: "Unauthorized" };
-
-  const { data: profile } = await supabase
-    .from("user_profiles")
-    .select("store_id, full_name")
-    .eq("id", user.id)
-    .single();
-  if (!profile) return { success: false, error: "Store profile not found" };
+  const ctx = await getStoreContext();
+  if (!ctx) return { success: false, error: "Store profile not found" };
+  const user = ctx.user;
+  const profile = { store_id: ctx.store.id, full_name: ctx.user.full_name };
 
   const receiptNumber = `UTL-${new Date()
     .toISOString()
@@ -85,17 +79,10 @@ export async function updateUtilityPaymentStatusAction(
   status: UtilityPaymentStatus
 ): Promise<ActionResult<UtilityPayment>> {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { success: false, error: "Unauthorized" };
-
-  const { data: profile } = await supabase
-    .from("user_profiles")
-    .select("store_id, full_name")
-    .eq("id", user.id)
-    .single();
-  if (!profile) return { success: false, error: "Store profile not found" };
+  const ctx = await getStoreContext();
+  if (!ctx) return { success: false, error: "Store profile not found" };
+  const user = ctx.user;
+  const profile = { store_id: ctx.store.id, full_name: ctx.user.full_name };
 
   const updatePayload: Record<string, unknown> = { status };
   if (status === "authorized") {

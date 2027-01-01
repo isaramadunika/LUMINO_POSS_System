@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { getStoreContext } from "@/features/authentication/queries";
 import { createClient } from "@/lib/supabase/server";
 import { LOCALE_COOKIE, normalizeLocale } from "@/lib/i18n/config";
 import {
@@ -289,17 +290,9 @@ export async function updateStoreSettingsAction(
   }
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { success: false, error: "Unauthorized" };
-
-  const { data: profile } = await supabase
-    .from("user_profiles")
-    .select("store_id")
-    .eq("id", user.id)
-    .single();
-  if (!profile) return { success: false, error: "Store profile not found" };
+  const ctx = await getStoreContext();
+  if (!ctx) return { success: false, error: "Store profile not found" };
+  const storeId = ctx.store.id;
 
   const { error: storeError } = await supabase
     .from("stores")
@@ -309,7 +302,7 @@ export async function updateStoreSettingsAction(
       phone: parsed.data.phone || null,
       email: parsed.data.email || null,
     })
-    .eq("id", profile.store_id);
+    .eq("id", storeId);
 
   if (storeError) return { success: false, error: storeError.message };
 
@@ -324,14 +317,14 @@ export async function updateStoreSettingsAction(
       default_language: parsed.data.default_language,
       custom_payment_methods: parsed.data.custom_payment_methods,
     })
-    .eq("store_id", profile.store_id);
+    .eq("store_id", storeId);
 
   if (settingsError) return { success: false, error: settingsError.message };
 
   await supabase
     .from("user_profiles")
     .update({ preferred_language: parsed.data.default_language })
-    .eq("id", user.id);
+    .eq("store_id", storeId);
 
   const cookieStore = await cookies();
   cookieStore.set(LOCALE_COOKIE, parsed.data.default_language, {
@@ -346,22 +339,13 @@ export async function updateStoreSettingsAction(
 
 export async function updateStoreLogoAction(logoUrl: string): Promise<ActionResult> {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { success: false, error: "Unauthorized" };
-
-  const { data: profile } = await supabase
-    .from("user_profiles")
-    .select("store_id")
-    .eq("id", user.id)
-    .single();
-  if (!profile) return { success: false, error: "Store profile not found" };
+  const ctx = await getStoreContext();
+  if (!ctx) return { success: false, error: "Store profile not found" };
 
   const { error } = await supabase
     .from("stores")
     .update({ logo_url: logoUrl })
-    .eq("id", profile.store_id);
+    .eq("id", ctx.store.id);
 
   if (error) return { success: false, error: error.message };
   revalidatePath("/", "layout");
