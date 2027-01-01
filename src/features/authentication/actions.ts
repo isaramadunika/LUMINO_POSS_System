@@ -81,6 +81,7 @@ export async function loginAction(formData: {
         success: false,
         error:
           "Please confirm your email address from the verification link sent to your inbox (or disable 'Confirm email' in Supabase Auth settings).",
+        data: { needsConfirmation: true },
       };
     }
     return { success: false, error: msg };
@@ -192,6 +193,30 @@ export async function registerStoreAction(formData: {
   }
 
   return { success: true, data: { needsEmailConfirmation: true } };
+}
+
+export async function resendConfirmationEmailAction(
+  email: string
+): Promise<ActionResult> {
+  if (!isSupabaseConfigured()) {
+    return { success: false, error: "Supabase is not configured." };
+  }
+
+  const cleanEmail = email.trim().toLowerCase();
+  if (!cleanEmail) {
+    return { success: false, error: "Please enter your email address first." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: cleanEmail,
+  });
+
+  if (error) {
+    return { success: false, error: error.message };
+  }
+  return { success: true };
 }
 
 export async function forgotPasswordAction(email: string): Promise<ActionResult> {

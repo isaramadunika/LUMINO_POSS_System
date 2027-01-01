@@ -6,7 +6,10 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Loader2, Lock, Mail } from "lucide-react";
-import { loginAction } from "@/features/authentication/actions";
+import {
+  loginAction,
+  resendConfirmationEmailAction,
+} from "@/features/authentication/actions";
 import { LuminoLogo } from "@/components/layout/lumino-logo";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { Button } from "@/components/ui/button";
@@ -24,14 +27,20 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [needsConfirmation, setNeedsConfirmation] = useState(false);
+  const [resending, setResending] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setNeedsConfirmation(false);
     const result = await loginAction({ email, password, language: locale });
     setLoading(false);
 
     if (!result.success) {
+      if ((result.data as { needsConfirmation?: boolean } | undefined)?.needsConfirmation) {
+        setNeedsConfirmation(true);
+      }
       toast.error(result.error || "Sign in failed");
       return;
     }
@@ -39,6 +48,17 @@ export default function LoginPage() {
     toast.success("Welcome back to LUMINO POS");
     router.push("/dashboard");
     router.refresh();
+  };
+
+  const handleResend = async () => {
+    setResending(true);
+    const res = await resendConfirmationEmailAction(email);
+    setResending(false);
+    if (!res.success) {
+      toast.error(res.error || "Could not resend confirmation email");
+      return;
+    }
+    toast.success("Verification email resent! Check your inbox and spam folder.");
   };
 
   return (
@@ -109,6 +129,19 @@ export default function LoginPage() {
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               {t("signIn")}
             </Button>
+
+            {needsConfirmation && (
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                disabled={resending}
+                onClick={handleResend}
+              >
+                {resending && <Loader2 className="h-4 w-4 animate-spin" />}
+                Resend Verification Email
+              </Button>
+            )}
           </form>
 
           <p className="mt-5 text-center text-sm text-slate-400">
