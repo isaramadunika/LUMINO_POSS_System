@@ -13,7 +13,7 @@ export const barcodeFormatSchema = z.enum([
 ]);
 
 export const loginSchema = z.object({
-  email: z.string().email("Invalid email address"),
+  email: z.string().trim().toLowerCase().email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
   language: localeSchema.optional(),
 });
@@ -21,7 +21,7 @@ export const loginSchema = z.object({
 export const registerSchema = z.object({
   storeName: z.string().trim().min(2, "Store name must be at least 2 characters").max(100),
   ownerName: z.string().trim().min(2, "Full name must be at least 2 characters").max(100),
-  email: z.string().email("Invalid email address"),
+  email: z.string().trim().toLowerCase().email("Invalid email address"),
   password: z.string().min(8, "Password must be at least 8 characters"),
   phone: z.string().trim().max(30).optional().or(z.literal("")),
   address: z.string().trim().max(250).optional().or(z.literal("")),
@@ -29,7 +29,7 @@ export const registerSchema = z.object({
 });
 
 export const forgotPasswordSchema = z.object({
-  email: z.string().email("Invalid email address"),
+  email: z.string().trim().toLowerCase().email("Invalid email address"),
 });
 
 export const resetPasswordSchema = z
@@ -127,7 +127,7 @@ export const storeSettingsSchema = z.object({
   name: z.string().trim().min(2, "Store name is required").max(100),
   address: z.string().trim().max(250).optional().or(z.literal("")),
   phone: z.string().trim().max(30).optional().or(z.literal("")),
-  email: z.string().email("Invalid email").optional().or(z.literal("")),
+  email: z.string().trim().toLowerCase().email("Invalid email").optional().or(z.literal("")),
   currency_symbol: z.string().trim().min(1).max(10).default("Rs."),
   invoice_prefix: z.string().trim().min(1).max(12).default("INV"),
   receipt_header: z.string().trim().max(200).optional().or(z.literal("")),

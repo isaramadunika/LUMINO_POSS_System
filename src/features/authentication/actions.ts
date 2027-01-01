@@ -75,7 +75,15 @@ export async function loginAction(formData: {
   });
 
   if (error || !data.user) {
-    return { success: false, error: error?.message ?? "Invalid email or password" };
+    const msg = error?.message ?? "Invalid email or password";
+    if (msg.toLowerCase().includes("email not confirmed")) {
+      return {
+        success: false,
+        error:
+          "Please confirm your email address from the verification link sent to your inbox (or disable 'Confirm email' in Supabase Auth settings).",
+      };
+    }
+    return { success: false, error: msg };
   }
 
   const cookieStore = await cookies();
@@ -144,9 +152,17 @@ export async function registerStoreAction(formData: {
   });
 
   if (signUpError || !signUpData.user) {
+    const msg = signUpError?.message ?? "Failed to create account";
+    if (msg.toLowerCase().includes("invalid") && msg.toLowerCase().includes("email")) {
+      return {
+        success: false,
+        error:
+          "Supabase rejected this email address. Please use a valid real email domain (for example @gmail.com or your business domain — test domains like @example.com are blocked by Supabase).",
+      };
+    }
     return {
       success: false,
-      error: signUpError?.message ?? "Failed to create account",
+      error: msg,
     };
   }
 

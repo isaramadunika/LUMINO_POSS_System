@@ -69,10 +69,13 @@ export default function LoginPage() {
                 <Input
                   id="email"
                   type="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  autoComplete="email"
                   required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="store@example.com"
+                  onChange={(e) => setEmail(e.target.value.trim())}
+                  placeholder="you@gmail.com"
                   className="pl-9"
                 />
               </div>

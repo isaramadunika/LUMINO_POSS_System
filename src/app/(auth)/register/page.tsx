@@ -119,10 +119,13 @@ export default function RegisterPage() {
                   <Input
                     id="email"
                     type="email"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    autoComplete="email"
                     required
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="owner@store.com"
+                    onChange={(e) => setEmail(e.target.value.trim())}
+                    placeholder="owner@gmail.com"
                     className="pl-9"
                   />
                 </div>
